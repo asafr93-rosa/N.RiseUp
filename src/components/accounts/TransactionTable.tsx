@@ -118,6 +118,7 @@ export default function TransactionTable({
                 {t.transferAccountId
                   ? `Bank Transfer · ${accountMap[t.transferAccountId] ?? ''}`
                   : (accountMap[t.creditCardId ?? t.bankAccountId ?? ''] ?? '')}
+                {t.excludeFromBalance && ' · Not in balance'}
               </span>
             </div>
             <div>

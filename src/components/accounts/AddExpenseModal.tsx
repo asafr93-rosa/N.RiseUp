@@ -15,6 +15,7 @@ type FormData = {
   paymentMethod: string   // credit card id, or BANK_TRANSFER
   transferAccountId: string
   category: ExpenseCategory
+  excludeFromBalance: boolean
 }
 
 interface Props {
@@ -37,6 +38,7 @@ function emptyForm(paymentMethod: string, transferAccountId: string): FormData {
     paymentMethod,
     transferAccountId,
     category: 'other',
+    excludeFromBalance: false,
   }
 }
 
@@ -57,6 +59,7 @@ export default function AddExpenseModal({ open, onClose, onSave, creditCards, ac
         paymentMethod: initial.transferAccountId ? BANK_TRANSFER : (initial.creditCardId ?? defaultPaymentMethod),
         transferAccountId: initial.transferAccountId ?? firstAccountId,
         category: initial.category,
+        excludeFromBalance: initial.excludeFromBalance ?? false,
       })
     } else {
       setForm(emptyForm(defaultPaymentMethod, firstAccountId))
@@ -91,6 +94,7 @@ export default function AddExpenseModal({ open, onClose, onSave, creditCards, ac
       creditCardId: isTransfer ? null : form.paymentMethod,
       transferAccountId: isTransfer ? form.transferAccountId : null,
       importBatchId: initial?.importBatchId ?? null,
+      excludeFromBalance: !isTransfer && form.excludeFromBalance,
     })
     onClose()
   }
@@ -180,6 +184,22 @@ export default function AddExpenseModal({ open, onClose, onSave, creditCards, ac
             </select>
             {errors.transferAccountId && <p className="text-xs" style={{ color: '#f87171' }}>{errors.transferAccountId}</p>}
           </div>
+        )}
+
+        {form.paymentMethod && form.paymentMethod !== BANK_TRANSFER && (
+          <label className="flex items-start gap-2.5 cursor-pointer py-1">
+            <input
+              type="checkbox"
+              checked={form.excludeFromBalance}
+              onChange={(e) => set('excludeFromBalance', e.target.checked)}
+              className="mt-0.5 w-4 h-4 shrink-0"
+              style={{ accentColor: 'var(--color-accent)' }}
+            />
+            <span className="flex flex-col">
+              <span className="text-sm" style={{ color: 'var(--color-text-primary)' }}>Don't update balance</span>
+              <span className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>Already reflected in the bank balance</span>
+            </span>
+          </label>
         )}
 
         <div className="flex gap-2 pt-1">

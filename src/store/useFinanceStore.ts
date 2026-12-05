@@ -101,6 +101,7 @@ export interface Transaction {
   bankAccountId: string | null   // null for credit-card-linked transactions
   creditCardId: string | null    // null for bank-account-linked transactions
   transferAccountId: string | null  // bank account chosen for a "Bank Transfer" payment — display only, never affects balance calculations
+  excludeFromBalance?: boolean      // true = already reflected in the bank balance, so it does not reduce the Effective balance
   importBatchId: string | null
   createdAt: string
 }
