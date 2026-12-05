@@ -332,7 +332,7 @@ export default function Accounts() {
             <Button size="sm" onClick={() => setAddAccountOpen(true)}><Plus size={14} /> Add First Account</Button>
           </div>
         ) : (
-          <div ref={accountsRef} className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
+          <div ref={accountsRef} className="flex flex-wrap gap-3 [&>*]:flex-1 [&>*]:min-w-0 [&>*]:basis-[150px] lg:[&>*]:basis-[260px]">
             {accounts.map((a) => (
               <BankAccountCard
                 key={a.id}
@@ -368,7 +368,7 @@ export default function Accounts() {
             <Button size="sm" onClick={() => setAddCardOpen(true)}><Plus size={14} /> Add Card</Button>
           </div>
         ) : (
-          <div ref={cardsRef} className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
+          <div ref={cardsRef} className="flex flex-wrap gap-3 [&>*]:flex-1 [&>*]:min-w-0 [&>*]:basis-[150px] lg:[&>*]:basis-[240px]">
             {creditCards.map((c) => {
               const accName = c.bankAccountId ? accounts.find((a) => a.id === c.bankAccountId)?.name : undefined
               return (
