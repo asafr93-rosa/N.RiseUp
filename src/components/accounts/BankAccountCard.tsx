@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Pencil, Trash2, CreditCard, Check, X } from 'lucide-react'
+import { Pencil, Trash2, CreditCard, Check, X, Info } from 'lucide-react'
 import { useCurrency } from '../../hooks/useCurrency'
 import { useFinanceStore } from '../../store/useFinanceStore'
 import type { BankAccount, SupportedCurrency } from '../../store/useFinanceStore'
@@ -10,6 +10,7 @@ interface Props {
   account: BankAccount
   filterMonthKey: string
   effectiveBalance: number
+  onShowBreakdown: () => void
   onSave: (d: { name: string; lastFourDigits: string; balance: number; deposit: number; currency: SupportedCurrency }) => void
   onDelete: () => void
 }
@@ -21,7 +22,7 @@ const inputStyle = {
   border: '1px solid var(--color-border)',
 }
 
-export default function BankAccountCard({ account, filterMonthKey, effectiveBalance, onSave, onDelete }: Props) {
+export default function BankAccountCard({ account, filterMonthKey, effectiveBalance, onShowBreakdown, onSave, onDelete }: Props) {
   const [editing, setEditing] = useState(false)
   const [form, setForm] = useState({ name: '', lastFourDigits: '', balance: 0, deposit: 0, currency: 'ILS' as SupportedCurrency })
   const { format, displayCurrency, rates } = useCurrency()
@@ -137,15 +138,22 @@ export default function BankAccountCard({ account, filterMonthKey, effectiveBala
           </div>
         </div>
         <div className="border-t" style={{ borderColor: 'var(--color-border)' }} />
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-medium" style={{ color: '#2dd4bf' }}>Effective</span>
+        <button
+          type="button"
+          onClick={onShowBreakdown}
+          className="flex items-center justify-between -mx-1.5 px-1.5 py-1 rounded-lg text-left transition-colors hover:bg-[var(--color-accent-light)]"
+          aria-label="Show how the Effective balance is calculated"
+        >
+          <span className="flex items-center gap-1 text-xs font-medium" style={{ color: '#2dd4bf' }}>
+            Effective <Info size={11} />
+          </span>
           <div className="flex flex-col items-end">
             <span className="text-sm font-bold" style={{ color: effectiveBalance >= 0 ? '#2dd4bf' : '#f87171' }}>
               {format(effectiveBalance, 'ILS')}
             </span>
             {acctCurrency !== displayCurrency && <span className="text-[10px]" style={{ color: 'var(--color-text-secondary)' }}>{formatCurrencyIn(convertAmount(effectiveBalance, 'ILS', acctCurrency, rates), acctCurrency)}</span>}
           </div>
-        </div>
+        </button>
       </div>
     </div>
   )
