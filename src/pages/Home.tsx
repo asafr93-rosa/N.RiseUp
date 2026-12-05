@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import toast from 'react-hot-toast'
 import {
   DndContext,
@@ -23,6 +23,10 @@ import SpendingInsights from '../components/home/SpendingInsights'
 import MonthlyComparisonChart from '../components/home/MonthlyComparisonChart'
 import ChartWidgetGrid from '../components/home/ChartWidgetGrid'
 import AddChartModal from '../components/home/AddChartModal'
+import RecommendationSection from '../components/accounts/RecommendationSection'
+import { useEffectiveBalances } from '../hooks/useEffectiveBalances'
+import { toMonthKey } from '../lib/recurring'
+import { getMonthLabel } from '../lib/formatters'
 
 interface SortableSectionProps {
   id: string
@@ -58,6 +62,15 @@ export default function Home() {
   const chartWidgets = useFinanceStore((s) => s.chartWidgets)
   const dashboardSectionOrder = useFinanceStore((s) => s.dashboardSectionOrder)
   const reorderDashboardSections = useFinanceStore((s) => s.reorderDashboardSections)
+
+  const accounts = useFinanceStore((s) => s.accounts)
+  const investments = useFinanceStore((s) => s.investments)
+  const recommendationPriorities = useFinanceStore((s) => s.userProfile.recommendationPriorities)
+  const appSettings = useFinanceStore((s) => s.appSettings)
+
+  // Recommendations always use the current month (stable Date so memos don't rerun every render)
+  const currentMonth = useMemo(() => new Date(), [])
+  const { balances: effectiveBalances } = useEffectiveBalances(currentMonth)
 
   const [addChartOpen, setAddChartOpen] = useState(false)
   const [month, setMonth] = useState(new Date())
@@ -96,6 +109,18 @@ export default function Home() {
   return (
     <div className="p-4 pb-6 lg:px-4 lg:pt-0 lg:pb-12">
       <NetWorthHeader />
+      <div className="mb-4 lg:mb-6 empty:hidden">
+        <RecommendationSection
+          accounts={accounts}
+          effectiveBalances={effectiveBalances}
+          filterMonthKey={toMonthKey(currentMonth)}
+          investments={investments}
+          priorities={recommendationPriorities}
+          minBalance={appSettings.minAccountBalance ?? 0}
+          rates={appSettings.exchangeRates}
+          title={`Recommendations · ${getMonthLabel(currentMonth)}`}
+        />
+      </div>
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleSectionDragEnd}>
         <SortableContext items={orderedIds} strategy={verticalListSortingStrategy}>
           <div className="flex flex-col">

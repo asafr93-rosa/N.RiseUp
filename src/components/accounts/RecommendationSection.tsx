@@ -11,6 +11,7 @@ interface Props {
   priorities: RecommendationResource[]
   minBalance: number
   rates: ExchangeRates
+  title?: string
 }
 
 function buildSuggestions(
@@ -105,7 +106,7 @@ function buildSuggestions(
   return suggestions
 }
 
-export default function RecommendationSection({ accounts, effectiveBalances, filterMonthKey, investments, priorities, minBalance, rates }: Props) {
+export default function RecommendationSection({ accounts, effectiveBalances, filterMonthKey, investments, priorities, minBalance, rates, title = 'Account Recommendations' }: Props) {
   const negativeAccounts = accounts.filter((a) => !isExcludedFromRecommendations(a) && (effectiveBalances[a.id] ?? 0) < minBalance)
 
   if (negativeAccounts.length === 0) return null
@@ -117,7 +118,7 @@ export default function RecommendationSection({ accounts, effectiveBalances, fil
     >
       <div className="flex items-center gap-2 px-4 pt-4 pb-2">
         <AlertTriangle size={16} style={{ color: '#F59E0B' }} />
-        <p className="text-sm font-semibold" style={{ color: '#F59E0B' }}>Account Recommendations</p>
+        <p className="text-sm font-semibold" style={{ color: '#F59E0B' }}>{title}</p>
       </div>
 
       <div className="flex flex-col divide-y" style={{ borderColor: '#F59E0B20' }}>

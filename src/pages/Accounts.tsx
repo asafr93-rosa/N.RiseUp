@@ -10,7 +10,7 @@ import BankAccountModal from '../components/accounts/BankAccountModal'
 import TransactionTable from '../components/accounts/TransactionTable'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
 import Button from '../components/ui/Button'
-import { formatCurrency, getMonthLabel, CATEGORY_LABELS, CATEGORY_COLORS, convertAmount } from '../lib/formatters'
+import { formatCurrency, getMonthLabel, CATEGORY_LABELS, CATEGORY_COLORS } from '../lib/formatters'
 import CreditCardCard from '../components/accounts/CreditCardCard'
 import BankTransferCard from '../components/accounts/BankTransferCard'
 import CreditCardModal from '../components/accounts/CreditCardModal'
@@ -22,9 +22,10 @@ import RecurringExpenseModal from '../components/accounts/RecurringExpenseModal'
 import RecurringExpensesSection from '../components/accounts/RecurringExpensesSection'
 import RecommendationSection from '../components/accounts/RecommendationSection'
 import AIImportBanner from '../components/accounts/AIImportBanner'
-import EffectiveBreakdownModal, { type EffectiveBreakdown } from '../components/accounts/EffectiveBreakdownModal'
+import EffectiveBreakdownModal from '../components/accounts/EffectiveBreakdownModal'
 import { isRecurringInMonth } from '../lib/recurring'
 import { usePersistedToggle } from '../hooks/usePersistedToggle'
+import { useEffectiveBalances } from '../hooks/useEffectiveBalances'
 
 export default function Accounts() {
   // ── Store selectors ──────────────────────────────────────────────────────────
@@ -103,63 +104,8 @@ export default function Accounts() {
     `${filterMonth.getFullYear()}-${String(filterMonth.getMonth() + 1).padStart(2, '0')}`,
   [filterMonth])
 
-  // ── Reactive effective balance per account (month-scoped) ────────────────────
-  const accountBreakdowns = useMemo(() => {
-    const map: Record<string, EffectiveBreakdown> = {}
-    const from = startOfMonth(filterMonth)
-    const to = endOfMonth(filterMonth)
-    const inMonth = (dateStr: string) => {
-      try { return isWithinInterval(parseISO(dateStr), { start: from, end: to }) }
-      catch { return false }
-    }
-    for (const a of accounts) {
-      const rawBalance = a.balanceHistory?.[filterMonthKey] ?? 0
-      const acctCurrency = a.currency ?? 'ILS'
-      const balance = convertAmount(rawBalance, acctCurrency, 'ILS', appSettings.exchangeRates)
-      const linkedCardIds = creditCards
-        .filter((c) => c.bankAccountId === a.id)
-        .map((c) => c.id)
-      const linked = transactions.filter((t) => t.type === 'expense' && inMonth(t.date) &&
-        ((t.creditCardId && linkedCardIds.includes(t.creditCardId)) || t.transferAccountId === a.id))
-      const counted = linked.filter((t) => !t.excludeFromBalance)
-      const cardGroups = creditCards
-        .filter((c) => linkedCardIds.includes(c.id))
-        .map((card) => {
-          const txns = counted.filter((t) => t.creditCardId === card.id)
-          return { card, total: txns.reduce((s, t) => s + t.amount, 0), count: txns.length }
-        })
-        .filter((g) => g.count > 0)
-      const transfers = counted.filter((t) => t.transferAccountId === a.id)
-      const income = incomeEntries.filter((e) => e.bankAccountId === a.id && inMonth(e.date))
-      const recurring = recurringExpenses
-        .filter((r) => isRecurringInMonth(r, filterMonthKey))
-        .flatMap((r) => {
-          if (r.bankAccountId === a.id) return [{ item: r, via: 'Direct debit' }]
-          const cc = r.creditCardId != null ? creditCards.find((c) => c.id === r.creditCardId) : undefined
-          if (cc?.bankAccountId === a.id) return [{ item: r, via: `${cc.name}${cc.lastFourDigits ? ` ···· ${cc.lastFourDigits}` : ''}` }]
-          return []
-        })
-      const sum = <T,>(xs: T[], f: (x: T) => number) => xs.reduce((s, x) => s + f(x), 0)
-      map[a.id] = {
-        startBalance: balance,
-        startBalanceRaw: rawBalance,
-        currency: acctCurrency,
-        income,
-        cardGroups,
-        transfers,
-        recurring,
-        excludedCount: linked.length - counted.length,
-        effective: balance - sum(counted, (t) => t.amount) - sum(recurring, (r) => r.item.amount) + sum(income, (e) => e.amount),
-      }
-    }
-    return map
-  }, [accounts, creditCards, transactions, incomeEntries, recurringExpenses, filterMonth, filterMonthKey, appSettings])
-
-  const accountEffectiveBalances = useMemo(() => {
-    const map: Record<string, number> = {}
-    for (const [id, b] of Object.entries(accountBreakdowns)) map[id] = b.effective
-    return map
-  }, [accountBreakdowns])
+  // ── Effective balance per account (month-scoped) ─────────────────────────────
+  const { breakdowns: accountBreakdowns, balances: accountEffectiveBalances } = useEffectiveBalances(filterMonth)
   const [breakdownAccountId, setBreakdownAccountId] = useState<string | null>(null)
 
   const totalBalance = Object.values(accountEffectiveBalances).reduce((s, v) => s + v, 0)
