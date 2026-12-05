@@ -85,7 +85,7 @@ export default function Advisor() {
   }
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full lg:max-w-3xl">
       {/* Message list */}
       <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-3">
         {messages.length === 0 && (

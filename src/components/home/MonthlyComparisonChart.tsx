@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useIsDesktop } from '../../hooks/useIsDesktop'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from 'recharts'
 import { differenceInCalendarMonths, startOfMonth, parseISO } from 'date-fns'
 import { ChevronDown, ChevronUp } from 'lucide-react'
@@ -10,6 +11,7 @@ const DEFAULT_MONTHS = 3
 const BAR_MIN_WIDTH_PX = 56
 
 export default function MonthlyComparisonChart() {
+  const isDesktop = useIsDesktop()
   const transactions = useFinanceStore((s) => s.transactions)
   const recurringExpenses = useFinanceStore((s) => s.recurringExpenses)
   const incomeEntries = useFinanceStore((s) => s.incomeEntries)
@@ -61,7 +63,7 @@ export default function MonthlyComparisonChart() {
         {expanded ? `Last ${monthsToShow} Months` : 'Last 3 Months'}
       </p>
       <div style={{ overflowX: needsScroll ? 'auto' : 'visible' }}>
-        <div style={{ width: chartWidthPx ? `${chartWidthPx}px` : '100%', height: 160 }}>
+        <div style={{ width: chartWidthPx ? `${chartWidthPx}px` : '100%', height: isDesktop ? 260 : 160 }}>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} barCategoryGap="30%">
               <XAxis

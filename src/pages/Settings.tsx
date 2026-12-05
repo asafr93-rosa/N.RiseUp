@@ -273,9 +273,9 @@ export default function Settings() {
   }
 
   return (
-    <div className="p-4 pb-6 flex flex-col gap-6">
+    <div className="p-4 pb-6 flex flex-col gap-6 lg:max-w-3xl lg:pt-0 lg:pb-12">
       {/* Header */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 lg:hidden">
         <button
           onClick={() => navigate(-1)}
           className="p-2 rounded-xl"
@@ -630,7 +630,7 @@ export default function Settings() {
 
       <Button variant="primary" onClick={handleSave}>Save Settings</Button>
 
-      <p className="text-center text-xs py-2" style={{ color: 'var(--color-text-secondary)' }}>v5.40</p>
+      <p className="text-center text-xs py-2" style={{ color: 'var(--color-text-secondary)' }}>v5.41</p>
     </div>
   )
 }

@@ -1,17 +1,9 @@
 import { NavLink } from 'react-router-dom'
-import { LayoutDashboard, CreditCard, Building2, TrendingUp, Brain } from 'lucide-react'
-
-const TABS = [
-  { path: '/', Icon: LayoutDashboard, label: 'Home' },
-  { path: '/accounts', Icon: CreditCard, label: 'Accounts' },
-  { path: '/investments', Icon: TrendingUp, label: 'Investments' },
-  { path: '/assets', Icon: Building2, label: 'Assets' },
-  { path: '/advisor', Icon: Brain, label: 'Advisor' },
-]
+import { NAV_TABS as TABS } from './navTabs'
 
 export default function BottomNav() {
   return (
-    <div className="shrink-0 px-3 pb-3 pb-safe">
+    <div className="shrink-0 px-3 pb-3 pb-safe lg:hidden">
       <nav
         className="flex items-center rounded-3xl"
         style={{

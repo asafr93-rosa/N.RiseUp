@@ -22,7 +22,7 @@ export default function Assets() {
   const [deleting, setDeleting] = useState<Asset | null>(null)
 
   return (
-    <div className="p-4 pb-6">
+    <div className="p-4 pb-6 lg:px-4 lg:pt-0 lg:pb-12">
       {assets.length > 0 && <AssetSummary assets={assets} />}
 
       <div className="flex items-center justify-between mb-3">
@@ -34,7 +34,7 @@ export default function Assets() {
         </Button>
       </div>
 
-      <div ref={listRef} className="flex flex-col gap-3">
+      <div ref={listRef} className="grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-3 lg:gap-4">
         {assets.map((asset) => (
           <AssetCard
             key={asset.id}

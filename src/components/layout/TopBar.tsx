@@ -11,6 +11,16 @@ const ROUTE_TITLES: Record<string, string> = {
   '/investments': 'Investments',
 }
 
+// Desktop shows the page name (the brand lives in the sidebar)
+const DESKTOP_TITLES: Record<string, string> = {
+  '/': 'Dashboard',
+  '/accounts': 'Accounts',
+  '/assets': 'Assets',
+  '/investments': 'Investments',
+  '/advisor': 'Advisor',
+  '/settings': 'Settings',
+}
+
 export default function TopBar() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
@@ -21,17 +31,23 @@ export default function TopBar() {
 
   return (
     <header
-      className="flex items-center justify-between px-4 py-2.5 shrink-0"
+      className="flex items-center justify-between px-4 py-2.5 shrink-0 lg:px-8 lg:py-5"
       style={{ background: 'var(--color-surface)' }}
     >
       <h1
-        className="text-lg font-bold"
+        className="text-lg font-bold lg:hidden"
         style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.03em' }}
       >
         {title}
       </h1>
+      <h1
+        className="hidden lg:block w-full max-w-[1280px] mx-auto px-0 text-2xl font-bold"
+        style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.03em' }}
+      >
+        {DESKTOP_TITLES[pathname] ?? 'N.RiseUp'}
+      </h1>
 
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-1.5 lg:hidden">
         <ThemeToggle />
         {activeUser && (
           <button

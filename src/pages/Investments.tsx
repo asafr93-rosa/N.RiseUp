@@ -22,7 +22,7 @@ export default function Investments() {
   const [deleting, setDeleting] = useState<Investment | null>(null)
 
   return (
-    <div className="p-4 pb-6">
+    <div className="p-4 pb-6 lg:px-4 lg:pt-0 lg:pb-12">
       {investments.length > 0 && <InvestmentSummary investments={investments} />}
 
       <div className="flex items-center justify-between mb-3">
@@ -34,7 +34,7 @@ export default function Investments() {
         </Button>
       </div>
 
-      <div ref={listRef} className="flex flex-col gap-3">
+      <div ref={listRef} className="grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-3 lg:gap-4">
         {investments.map((inv) => (
           <InvestmentCard
             key={inv.id}

@@ -31,7 +31,8 @@ export default function NetWorthHeader() {
   const netWorth = bankTotal + assetTotal + investTotal
 
   return (
-    <div className="hero-card p-5 mb-4">
+    <div className="hero-card p-5 mb-4 lg:p-7 lg:mb-6 lg:flex lg:items-center lg:gap-10">
+      <div className="lg:shrink-0">
       {/* Label */}
       <p style={{ fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--color-accent)' }}>
         Net Worth
@@ -42,8 +43,10 @@ export default function NetWorthHeader() {
         <AnimatedCounter value={netWorth} alreadyConverted className="" />
       </span>
 
+      </div>
+
       {/* Sub-pills */}
-      <div className="flex gap-2">
+      <div className="flex gap-2 lg:flex-1 lg:gap-3">
         {[
           { label: 'Bank', value: bankTotal },
           { label: 'Assets', value: assetTotal },
@@ -51,7 +54,7 @@ export default function NetWorthHeader() {
         ].map(({ label, value }) => (
           <div
             key={label}
-            className="flex-1 rounded-xl px-2 py-2"
+            className="flex-1 rounded-xl px-2 py-2 lg:px-4 lg:py-3"
             style={{ background: 'var(--color-card-elevated)' }}
           >
             <p style={{ fontSize: '0.65rem', color: 'var(--color-text-secondary)', fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase' }}>{label}</p>

@@ -103,7 +103,7 @@ export default function SpendingInsights({ month, onMonthChange }: Props) {
             </p>
           )}
           {summaries.length > 0 && (
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-3 xl:grid-cols-5">
               {summaries.map((s) => (
                 <CategoryCard key={s.category} summary={s} onClick={() => setSelectedCategory(s.category)} />
               ))}

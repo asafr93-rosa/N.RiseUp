@@ -6,6 +6,7 @@ import { useFinanceStore } from './store/useFinanceStore'
 import { useAuthStore } from './store/useAuthStore'
 import BottomNav from './components/layout/BottomNav'
 import TopBar from './components/layout/TopBar'
+import SideNav from './components/layout/SideNav'
 import Home from './pages/Home'
 import Accounts from './pages/Accounts'
 import Assets from './pages/Assets'
@@ -61,11 +62,14 @@ export default function App() {
   return (
     <BrowserRouter>
       <div
-        className="flex flex-col h-full"
+        className="flex h-full"
         style={{ background: 'var(--color-surface)', color: 'var(--color-text-primary)' }}
       >
+        <SideNav />
+        <div className="flex flex-col flex-1 min-w-0 h-full">
         <TopBar />
         <main className="flex-1 overflow-y-auto">
+          <div className="w-full h-full lg:max-w-[1280px] lg:mx-auto lg:px-4">
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/accounts" element={<Accounts />} />
@@ -75,8 +79,10 @@ export default function App() {
             <Route path="/settings" element={<Settings />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          </div>
         </main>
         <BottomNav />
+        </div>
         <Toaster
           position="top-center"
           toastOptions={{

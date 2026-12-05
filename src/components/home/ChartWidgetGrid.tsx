@@ -9,7 +9,7 @@ import {
 } from '@dnd-kit/core'
 import {
   SortableContext,
-  verticalListSortingStrategy,
+  rectSortingStrategy,
   useSortable,
   arrayMove,
 } from '@dnd-kit/sortable'
@@ -94,8 +94,8 @@ export default function ChartWidgetGrid({ widgets, onReorder, onDelete, onAdd, s
         </div>
       ) : (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-          <SortableContext items={sorted.map((w) => w.id)} strategy={verticalListSortingStrategy}>
-            <div className="flex flex-col gap-3">
+          <SortableContext items={sorted.map((w) => w.id)} strategy={rectSortingStrategy}>
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-4">
               {sorted.map((widget) => (
                 <SortableWidget
                   key={widget.id}

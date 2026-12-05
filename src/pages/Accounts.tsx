@@ -283,7 +283,7 @@ export default function Accounts() {
   }
 
   return (
-    <div className="p-4 pb-6 flex flex-col gap-6">
+    <div className="p-4 pb-6 flex flex-col gap-6 lg:px-4 lg:pt-0 lg:pb-12">
 
       {/* ── Shared month navigator ── */}
       {(accounts.length > 0 || creditCards.length > 0) && (
@@ -335,7 +335,7 @@ export default function Accounts() {
 
           {/* Per-card expense totals (tap to filter) + bank transfer totals */}
           {(creditCards.length > 0 || bankTransferBoxes.length > 0) && (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-2">
               {creditCards.map((c) => {
                 const t = cardMonthlyTotals[c.id]
                 const total = (t?.expenses ?? 0) + (t?.recurring ?? 0)
@@ -370,8 +370,11 @@ export default function Accounts() {
         </section>
       )}
 
+      {/* ── Two columns on desktop; on mobile the wrappers vanish (display: contents) and `order` keeps the original sequence ── */}
+      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
+      <div className="contents lg:flex lg:flex-col lg:gap-6">
       {/* ── Section 1: Bank Accounts ── */}
-      <section>
+      <section className="order-1">
         <div className="flex items-center justify-between mb-3">
           <p className="section-label flex-1">Bank Accounts</p>
           <Button size="sm" onClick={() => setAddAccountOpen(true)} style={{ marginLeft: 8 }}>
@@ -414,7 +417,7 @@ export default function Accounts() {
       </section>
 
       {/* ── Section 2: Payment Option ── */}
-      <section>
+      <section className="order-2">
         <div className="flex items-center justify-between mb-3">
           <p className="section-label flex-1">Payment Option</p>
           <Button size="sm" onClick={() => setAddCardOpen(true)} style={{ marginLeft: 8 }}>
@@ -456,6 +459,7 @@ export default function Accounts() {
       </section>
 
       {/* ── Recommendations ── */}
+      <div className="order-3 empty:hidden">
       <RecommendationSection
         accounts={accounts}
         effectiveBalances={accountEffectiveBalances}
@@ -465,12 +469,34 @@ export default function Accounts() {
         minBalance={appSettings.minAccountBalance ?? 0}
         rates={appSettings.exchangeRates}
       />
+      </div>
 
+      {/* ── Income + Recurring ── */}
+      <section className="order-8 flex flex-col gap-3">
+        <IncomeSection
+          incomeEntries={monthIncomeEntries}
+          onAdd={() => setAddIncomeOpen(true)}
+          onEdit={(entry) => setEditingIncome(entry)}
+          onDelete={(id) => setDeletingIncomeId(id)}
+        />
+        <RecurringExpensesSection
+          recurringExpenses={monthRecurringExpenses}
+          accounts={accounts}
+          creditCards={creditCards}
+          onAdd={() => setAddRecurringOpen(true)}
+          onEdit={(e) => setEditingRecurring(e)}
+          onDelete={(id) => setDeletingRecurringId(id)}
+        />
+      </section>
+      </div>
+
+      {/* ── Right column (desktop): transactions ── */}
+      <div className="contents lg:flex lg:flex-col lg:gap-6">
       {/* ── CC transactions area ── */}
       {(creditCards.length > 0 || accounts.length > 0) && (
         <>
           {/* Filters */}
-          <div className="flex gap-2">
+          <div className="order-4 flex gap-2">
             <select
               value={ccFilterCategory}
               onChange={(e) => setCCFilterCategory(e.target.value as ExpenseCategory | 'all')}
@@ -498,7 +524,7 @@ export default function Accounts() {
           </div>
 
           {/* Quick Actions dock */}
-          <div className="quick-actions-dock flex flex-col gap-2">
+          <div className="order-5 quick-actions-dock flex flex-col gap-2">
             <p className="section-label">Quick Actions</p>
             <div className="grid grid-cols-3 gap-2 [&>button]:whitespace-nowrap">
               <Button size="sm" className="flex-1" onClick={() => setShowCCImport((v) => !v)}>
@@ -515,15 +541,17 @@ export default function Accounts() {
 
           {/* CSV import */}
           {showCCImport && (
+            <div className="order-6">
             <CreditCardCSVFlow
               creditCards={creditCards}
               categoryRules={categoryRules}
               onImport={handleCSVImport}
             />
+            </div>
           )}
 
           {/* Expenses list */}
-          <div className="card overflow-hidden">
+          <div className="order-7 card overflow-hidden">
             {/* Header */}
             <div
               role="button"
@@ -688,24 +716,8 @@ export default function Accounts() {
           </div>
         </>
       )}
-
-      {/* ── Income + Recurring ── */}
-      <section className="flex flex-col gap-3">
-        <IncomeSection
-          incomeEntries={monthIncomeEntries}
-          onAdd={() => setAddIncomeOpen(true)}
-          onEdit={(entry) => setEditingIncome(entry)}
-          onDelete={(id) => setDeletingIncomeId(id)}
-        />
-        <RecurringExpensesSection
-          recurringExpenses={monthRecurringExpenses}
-          accounts={accounts}
-          creditCards={creditCards}
-          onAdd={() => setAddRecurringOpen(true)}
-          onEdit={(e) => setEditingRecurring(e)}
-          onDelete={(id) => setDeletingRecurringId(id)}
-        />
-      </section>
+      </div>
+      </div>
 
       {/* ── Modals: Bank ── */}
       <BankAccountModal

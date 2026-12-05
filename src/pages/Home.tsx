@@ -94,7 +94,7 @@ export default function Home() {
   const orderedIds = dashboardSectionOrder.filter((id) => id in sections)
 
   return (
-    <div className="p-4 pb-6">
+    <div className="p-4 pb-6 lg:px-4 lg:pt-0 lg:pb-12">
       <NetWorthHeader />
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleSectionDragEnd}>
         <SortableContext items={orderedIds} strategy={verticalListSortingStrategy}>
