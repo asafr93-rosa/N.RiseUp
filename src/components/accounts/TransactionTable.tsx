@@ -135,8 +135,8 @@ export default function TransactionTable({
                 <Badge label="Income" color="#34d399" small />
               )}
             </div>
-            <span className="text-right font-medium" style={{ color: t.type === 'income' ? '#34d399' : '#f87171' }}>
-              {t.type === 'income' ? '+' : '-'}{formatCurrency(t.amount)}
+            <span className="text-right font-medium" style={{ color: t.type === 'income' || t.amount < 0 ? '#34d399' : '#f87171' }}>
+              {t.type === 'income' || t.amount < 0 ? '+' : '-'}{formatCurrency(Math.abs(t.amount))}
             </span>
             <div className="flex justify-end gap-0.5">
               {onEdit && (

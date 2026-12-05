@@ -16,6 +16,7 @@ type FormData = {
   transferAccountId: string
   category: ExpenseCategory
   excludeFromBalance: boolean
+  isRefund: boolean
 }
 
 interface Props {
@@ -39,6 +40,7 @@ function emptyForm(paymentMethod: string, transferAccountId: string): FormData {
     transferAccountId,
     category: 'other',
     excludeFromBalance: false,
+    isRefund: false,
   }
 }
 
@@ -54,12 +56,13 @@ export default function AddExpenseModal({ open, onClose, onSave, creditCards, ac
     if (initial) {
       setForm({
         date: initial.date,
-        amount: initial.amount,
+        amount: Math.abs(initial.amount),
         description: initial.description,
         paymentMethod: initial.transferAccountId ? BANK_TRANSFER : (initial.creditCardId ?? defaultPaymentMethod),
         transferAccountId: initial.transferAccountId ?? firstAccountId,
         category: initial.category,
         excludeFromBalance: initial.excludeFromBalance ?? false,
+        isRefund: initial.amount < 0,
       })
     } else {
       setForm(emptyForm(defaultPaymentMethod, firstAccountId))
@@ -85,7 +88,7 @@ export default function AddExpenseModal({ open, onClose, onSave, creditCards, ac
     const isTransfer = form.paymentMethod === BANK_TRANSFER
     onSave({
       date: form.date,
-      amount: form.amount,
+      amount: form.isRefund ? -form.amount : form.amount,
       type: 'expense',
       category: form.category,
       categorySource: 'manual',
@@ -112,6 +115,32 @@ export default function AddExpenseModal({ open, onClose, onSave, creditCards, ac
   return (
     <Modal open={open} onClose={onClose} title={initial ? 'Edit Expense' : 'Add Expense'}>
       <div className="flex flex-col gap-4">
+        <div className="grid grid-cols-2 gap-1 p-1 rounded-xl" style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)' }}>
+          {([false, true] as const).map((refund) => {
+            const active = form.isRefund === refund
+            const color = refund ? '#34d399' : '#f87171'
+            return (
+              <button
+                key={String(refund)}
+                type="button"
+                onClick={() => set('isRefund', refund)}
+                className="text-sm font-medium py-2 rounded-lg"
+                style={{
+                  background: active ? `${color}20` : 'transparent',
+                  color: active ? color : 'var(--color-text-secondary)',
+                  border: active ? `1px solid ${color}40` : '1px solid transparent',
+                }}
+              >
+                {refund ? 'Refund / Credit' : 'Expense'}
+              </button>
+            )
+          })}
+        </div>
+        {form.isRefund && (
+          <p className="text-xs -mt-2" style={{ color: 'var(--color-text-secondary)' }}>
+            Money returned to you — reduces the total spent.
+          </p>
+        )}
         <div className="grid grid-cols-2 gap-3">
           <Input
             label="Date"

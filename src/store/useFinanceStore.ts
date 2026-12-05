@@ -93,7 +93,7 @@ export interface CreditCard {
 export interface Transaction {
   id: string
   date: string              // ISO YYYY-MM-DD
-  amount: number            // always positive
+  amount: number            // positive; negative only for a refund/credit expense, which reduces totals
   type: 'expense' | 'income'
   category: ExpenseCategory
   categorySource: 'keyword' | 'user' | 'manual'
