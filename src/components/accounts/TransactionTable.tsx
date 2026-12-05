@@ -98,7 +98,10 @@ export default function TransactionTable({
             className="grid px-3 py-2.5 items-center text-xs"
             style={{
               gridTemplateColumns: selectMode ? '24px 1fr 2fr 1.5fr 1fr 40px' : '1fr 2fr 1.5fr 1fr 40px',
-              background: selectedIds?.has(t.id) ? 'var(--color-accent-light)' : undefined,
+              background: selectedIds?.has(t.id)
+                ? 'var(--color-accent-light)'
+                : (t.type === 'expense' && t.amount < 0 ? '#34d39914' : undefined),
+              boxShadow: t.type === 'expense' && t.amount < 0 ? 'inset 3px 0 0 #34d399' : undefined,
             }}
           >
             {selectMode && (
@@ -119,6 +122,7 @@ export default function TransactionTable({
                   ? `Bank Transfer · ${accountMap[t.transferAccountId] ?? ''}`
                   : (accountMap[t.creditCardId ?? t.bankAccountId ?? ''] ?? '')}
                 {t.excludeFromBalance && ' · Not in balance'}
+                {t.type === 'expense' && t.amount < 0 && <span style={{ color: '#34d399' }}> · Refund</span>}
               </span>
             </div>
             <div>

@@ -8,7 +8,7 @@ import type { ExpenseCategory, CategoryRules } from '../store/useFinanceStore'
 export interface ParsedRow {
   date: string         // ISO YYYY-MM-DD
   description: string
-  amount: number       // positive number
+  amount: number       // positive; negative only for a refund/credit expense (AI card import)
   type: 'expense' | 'income'
   category: ExpenseCategory
 }

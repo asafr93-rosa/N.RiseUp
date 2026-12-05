@@ -37,6 +37,7 @@ export default function CSVPreviewTable({ rows, onCategoryChange, onDescriptionC
               style={{
                 borderColor: 'var(--color-border)',
                 opacity: row.excluded ? 0.35 : 1,
+                background: row.type === 'expense' && row.amount < 0 ? '#34d39914' : undefined,
               }}
             >
               {onToggleExclude && (
@@ -79,8 +80,8 @@ export default function CSVPreviewTable({ rows, onCategoryChange, onDescriptionC
                   <span className="px-2 py-0.5 rounded-full text-xs font-medium" style={{ background: '#34d39920', color: '#34d399' }}>Income</span>
                 )}
               </td>
-              <td className="px-3 py-2 text-right font-medium whitespace-nowrap" style={{ color: row.type === 'income' ? '#34d399' : '#f87171' }}>
-                {row.type === 'income' ? '+' : '-'}{formatCurrency(row.amount)}
+              <td className="px-3 py-2 text-right font-medium whitespace-nowrap" style={{ color: row.type === 'income' || row.amount < 0 ? '#34d399' : '#f87171' }}>
+                {row.type === 'income' || row.amount < 0 ? '+' : '-'}{formatCurrency(Math.abs(row.amount))}
               </td>
             </tr>
           ))}

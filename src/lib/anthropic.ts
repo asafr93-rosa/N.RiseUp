@@ -33,7 +33,7 @@ Your task: parse the raw file content, extract all expense transactions, classif
 
 - תאריך: transaction date in YYYY-MM-DD format (extract from the data; if missing use today)
 - תיאור ההוצאה: merchant/description name, cleaned up
-- סכום ההוצאה: positive ILS amount (use the ILS charge amount column if multiple currencies exist)
+- סכום ההוצאה: ILS amount (use the ILS charge amount column if multiple currencies exist). Charges are positive. Refunds/credits (negative amounts in the file, זיכוי, החזר, ביטול עסקה) are NEGATIVE, e.g. -120.50
 - הקטגורייה: exactly one of: מזון | תחבורה | חשבונות | מנויים | פנאי | ציוד לבית | בריאות | שונות
 
 ## Categories:
@@ -48,7 +48,7 @@ Your task: parse the raw file content, extract all expense transactions, classif
 
 ## Rules:
 - Skip ALL non-transaction rows: titles, subtitles, totals, summaries, legal text, empty rows
-- Exclude zero/negative amounts
+- Exclude zero amounts. Keep negative amounts (refunds/credits) as negative numbers — never drop them or flip their sign
 - If amount is in foreign currency, use the ILS equivalent column
 - Output ONLY the CSV — no explanation, no markdown, no summary
 - Remove any double-quote characters (\") from merchant names (e.g. רמב"ם → רמב״ם or רמבם)`
@@ -86,8 +86,12 @@ function parseClassifiedCSV(csv: string): ParsedRow[] {
     const hebrewCategory = fields[fields.length - 1]
     const rawAmount = fields[fields.length - 2]
     const description = fields.slice(1, fields.length - 2).join(', ')
-    const amount = parseFloat(rawAmount.replace(/[,\s₪+]/g, ''))
-    if (!description || isNaN(amount) || amount <= 0) {
+    // A trailing minus (e.g. "120.50-") or parentheses also mean a refund/credit
+    const cleaned = rawAmount.replace(/[,\s₪+]/g, '')
+    const negative = cleaned.startsWith('-') || cleaned.endsWith('-') || /^\(.*\)$/.test(cleaned)
+    const magnitude = parseFloat(cleaned.replace(/[-()]/g, ''))
+    const amount = negative ? -magnitude : magnitude
+    if (!description || isNaN(amount) || amount === 0) {
       console.warn('[CSV] skipped (bad amount/desc):', { line, description, rawAmount, amount })
       continue
     }
