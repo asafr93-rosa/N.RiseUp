@@ -287,7 +287,8 @@ export default function Accounts() {
 
       {/* ── Shared month navigator ── */}
       {(accounts.length > 0 || creditCards.length > 0) && (
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 lg:justify-between">
+          <div className="flex items-center gap-2 flex-1 lg:flex-none">
           <button
             onClick={() => setFilterMonth((m) => subMonths(m, 1))}
             className="p-1.5 rounded-lg"
@@ -295,7 +296,7 @@ export default function Accounts() {
           >
             <ChevronLeft size={16} />
           </button>
-          <span className="flex-1 text-center text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>
+          <span className="flex-1 text-center text-sm font-semibold lg:flex-none lg:w-36 lg:text-base" style={{ color: 'var(--color-text-primary)' }}>
             {getMonthLabel(filterMonth)}
           </span>
           <button
@@ -305,6 +306,19 @@ export default function Accounts() {
           >
             <ChevronRight size={16} />
           </button>
+          </div>
+          {/* Desktop: primary actions live in the page toolbar */}
+          <div className="hidden lg:flex items-center gap-2">
+            <Button size="sm" onClick={() => setShowCCImport((v) => !v)}>
+              <Upload size={13} /> Import statement
+            </Button>
+            <Button variant="secondary" size="sm" onClick={() => setAddExpenseOpen(true)}>
+              <Plus size={13} /> Expense
+            </Button>
+            <Button variant="secondary" size="sm" onClick={() => setAddIncomeOpen(true)}>
+              <Plus size={13} /> Income
+            </Button>
+          </div>
         </div>
       )}
 
@@ -316,7 +330,7 @@ export default function Accounts() {
       {/* ── Monthly summary ── */}
       {(accounts.length > 0 || creditCards.length > 0) && (
         <section className="flex flex-col gap-2">
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-3 gap-2 lg:grid-cols-4 lg:gap-3">
             <div className="card p-3 flex flex-col gap-1">
               <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>Expenses</p>
               <p className="text-sm font-bold" style={{ color: '#f87171' }}>{formatCurrency(monthlyExpenses)}</p>
@@ -330,6 +344,10 @@ export default function Accounts() {
               <p className="text-sm font-bold" style={{ color: netBalance >= 0 ? '#34d399' : '#f87171' }}>
                 {netBalance < 0 ? '-' : ''}{formatCurrency(Math.abs(netBalance))}
               </p>
+            </div>
+            <div className="card p-3 hidden lg:flex flex-col gap-1">
+              <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>Total Cash</p>
+              <p className="text-sm font-bold" style={{ color: 'var(--color-text-primary)' }}>{formatCurrency(totalBalance)}</p>
             </div>
           </div>
 
@@ -371,8 +389,9 @@ export default function Accounts() {
       )}
 
       {/* ── Two columns on desktop; on mobile the wrappers vanish (display: contents) and `order` keeps the original sequence ── */}
-      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
-      <div className="contents lg:flex lg:flex-col lg:gap-6">
+      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:items-start">
+      {/* Right rail (desktop): accounts, payment options, alerts, income & fixed expenses */}
+      <div className="contents lg:flex lg:flex-col lg:gap-6 lg:col-start-2 lg:row-start-1">
       {/* ── Section 1: Bank Accounts ── */}
       <section className="order-1">
         <div className="flex items-center justify-between mb-3">
@@ -397,7 +416,7 @@ export default function Accounts() {
             <Button size="sm" onClick={() => setAddAccountOpen(true)}><Plus size={14} /> Add First Account</Button>
           </div>
         ) : (
-          <div ref={accountsRef} className="grid grid-cols-2 gap-3">
+          <div ref={accountsRef} className="grid grid-cols-2 gap-3 lg:grid-cols-1">
             {accounts.map((a) => (
               <BankAccountCard
                 key={a.id}
@@ -459,7 +478,7 @@ export default function Accounts() {
       </section>
 
       {/* ── Recommendations ── */}
-      <div className="order-3 empty:hidden">
+      <div className="order-3 lg:-order-1 empty:hidden">
       <RecommendationSection
         accounts={accounts}
         effectiveBalances={accountEffectiveBalances}
@@ -490,8 +509,8 @@ export default function Accounts() {
       </section>
       </div>
 
-      {/* ── Right column (desktop): transactions ── */}
-      <div className="contents lg:flex lg:flex-col lg:gap-6">
+      {/* ── Main column (desktop): expenses ── */}
+      <div className="contents lg:flex lg:flex-col lg:gap-4 lg:col-start-1 lg:row-start-1">
       {/* ── CC transactions area ── */}
       {(creditCards.length > 0 || accounts.length > 0) && (
         <>
@@ -524,7 +543,7 @@ export default function Accounts() {
           </div>
 
           {/* Quick Actions dock */}
-          <div className="order-5 quick-actions-dock flex flex-col gap-2">
+          <div className="order-5 quick-actions-dock flex flex-col gap-2 lg:hidden">
             <p className="section-label">Quick Actions</p>
             <div className="grid grid-cols-3 gap-2 [&>button]:whitespace-nowrap">
               <Button size="sm" className="flex-1" onClick={() => setShowCCImport((v) => !v)}>
