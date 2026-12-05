@@ -273,7 +273,7 @@ export default function Settings() {
   }
 
   return (
-    <div className="p-4 pb-6 flex flex-col gap-6 lg:max-w-3xl lg:pt-0 lg:pb-12">
+    <div className="p-4 pb-6 flex flex-col gap-6 lg:pt-0 lg:pb-12">
       {/* Header */}
       <div className="flex items-center gap-3 lg:hidden">
         <button
@@ -286,6 +286,8 @@ export default function Settings() {
         <h2 className="text-base font-semibold" style={{ color: 'var(--color-text-primary)' }}>Settings</h2>
       </div>
 
+      {/* Web: sections flow into two balanced columns across the page; mobile: one column */}
+      <div className="flex flex-col gap-6 lg:block lg:columns-2 lg:gap-6 lg:[&>*]:break-inside-avoid lg:[&>*]:mb-6">
       {/* Profile section */}
       <div className="card p-4 flex flex-col gap-4">
         <p className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>Profile</p>
@@ -627,10 +629,11 @@ export default function Settings() {
           )
         )}
       </section>
+      </div>
 
-      <Button variant="primary" onClick={handleSave}>Save Settings</Button>
+      <Button variant="primary" className="lg:sticky lg:bottom-4 lg:self-end lg:px-10 lg:-mt-6 lg:shadow-lg lg:z-10" onClick={handleSave}>Save Settings</Button>
 
-      <p className="text-center text-xs py-2" style={{ color: 'var(--color-text-secondary)' }}>v5.48</p>
+      <p className="text-center text-xs py-2" style={{ color: 'var(--color-text-secondary)' }}>v5.49</p>
     </div>
   )
 }
