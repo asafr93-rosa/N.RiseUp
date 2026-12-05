@@ -119,7 +119,8 @@ export default function Accounts() {
         .filter((c) => c.bankAccountId === a.id)
         .map((c) => c.id)
       const expenses = transactions
-        .filter((t) => t.type === 'expense' && !t.excludeFromBalance && t.creditCardId && linkedCardIds.includes(t.creditCardId) && inMonth(t.date))
+        .filter((t) => t.type === 'expense' && !t.excludeFromBalance && inMonth(t.date) &&
+          ((t.creditCardId && linkedCardIds.includes(t.creditCardId)) || t.transferAccountId === a.id))
         .reduce((s, t) => s + t.amount, 0)
       const income = incomeEntries
         .filter((e) => e.bankAccountId === a.id && inMonth(e.date))

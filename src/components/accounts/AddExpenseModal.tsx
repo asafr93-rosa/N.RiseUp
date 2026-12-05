@@ -97,7 +97,7 @@ export default function AddExpenseModal({ open, onClose, onSave, creditCards, ac
       creditCardId: isTransfer ? null : form.paymentMethod,
       transferAccountId: isTransfer ? form.transferAccountId : null,
       importBatchId: initial?.importBatchId ?? null,
-      excludeFromBalance: !isTransfer && form.excludeFromBalance,
+      excludeFromBalance: form.excludeFromBalance,
     })
     onClose()
   }
@@ -215,7 +215,7 @@ export default function AddExpenseModal({ open, onClose, onSave, creditCards, ac
           </div>
         )}
 
-        {form.paymentMethod && form.paymentMethod !== BANK_TRANSFER && (
+        {form.paymentMethod && (
           <label className="flex items-start gap-2.5 cursor-pointer py-1">
             <input
               type="checkbox"
