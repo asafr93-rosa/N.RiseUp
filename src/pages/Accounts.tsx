@@ -324,18 +324,6 @@ export default function Accounts() {
             <ChevronRight size={16} />
           </button>
           </div>
-          {/* Desktop: primary actions live in the page toolbar */}
-          <div className="hidden lg:flex items-center gap-2">
-            <Button size="sm" onClick={() => setShowCCImport((v) => !v)}>
-              <Upload size={13} /> Import statement
-            </Button>
-            <Button variant="secondary" size="sm" onClick={() => setAddExpenseOpen(true)}>
-              <Plus size={13} /> Expense
-            </Button>
-            <Button variant="secondary" size="sm" onClick={() => setAddIncomeOpen(true)}>
-              <Plus size={13} /> Income
-            </Button>
-          </div>
         </div>
       )}
 
@@ -351,6 +339,9 @@ export default function Accounts() {
             <div className="card p-3 flex flex-col gap-1">
               <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>Expenses</p>
               <p className="text-sm font-bold lg:text-xl" style={{ color: '#f87171' }}>{formatCurrency(monthlyExpenses)}</p>
+              {activeRecurringTotal > 0 && (
+                <p className="text-[10px] leading-tight" style={{ color: 'var(--color-text-secondary)' }}>incl. {formatCurrency(activeRecurringTotal)} fixed</p>
+              )}
             </div>
             <div className="card p-3 flex flex-col gap-1">
               <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>Income</p>
@@ -381,7 +372,7 @@ export default function Accounts() {
         </div>
         {accounts.length > 0 && (
           <div className="flex items-baseline gap-2 mb-3">
-            <span style={{ fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--color-text-secondary)' }}>Total Cash</span>
+            <span style={{ fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--color-text-secondary)' }}>Total Effective</span>
             <span style={{ fontSize: '1.1rem', fontWeight: 700, fontFamily: '"DM Mono", monospace', color: 'var(--color-text-primary)' }}>{formatCurrency(totalBalance)}</span>
           </div>
         )}
@@ -415,10 +406,10 @@ export default function Accounts() {
         )}
       </section>
 
-      {/* ── Section 2: Payment Option ── */}
+      {/* ── Section 2: Cards & Payments ── */}
       <section className="order-3">
         <div className="flex items-center justify-between mb-3">
-          <p className="section-label flex-1">Payment Option</p>
+          <p className="section-label flex-1">Cards &amp; Payments</p>
           <Button size="sm" onClick={() => setAddCardOpen(true)} style={{ marginLeft: 8 }}>
             <Plus size={12} /> Add
           </Button>
@@ -494,50 +485,6 @@ export default function Accounts() {
       {/* ── CC transactions area ── */}
       {(creditCards.length > 0 || accounts.length > 0) && (
         <>
-          {/* Filters */}
-          <div className="order-4 flex gap-2">
-            <select
-              value={ccFilterCategory}
-              onChange={(e) => setCCFilterCategory(e.target.value as ExpenseCategory | 'all')}
-              className="flex-1 px-3 py-1.5 text-xs rounded-xl outline-none"
-              style={{ background: 'var(--color-card)', color: 'var(--color-text-primary)', border: '1px solid var(--color-border)' }}
-            >
-              <option value="all">All categories</option>
-              {(Object.entries(CATEGORY_LABELS) as [ExpenseCategory, string][]).map(([v, l]) => (
-                <option key={v} value={v}>{l}</option>
-              ))}
-            </select>
-            {creditCards.length > 1 && (
-              <select
-                value={ccFilterCardId}
-                onChange={(e) => setCCFilterCardId(e.target.value)}
-                className="flex-1 px-3 py-1.5 text-xs rounded-xl outline-none"
-                style={{ background: 'var(--color-card)', color: 'var(--color-text-primary)', border: '1px solid var(--color-border)' }}
-              >
-                <option value="all">All cards</option>
-                {creditCards.map((c) => (
-                  <option key={c.id} value={c.id}>{c.name}{c.lastFourDigits ? ` ···· ${c.lastFourDigits}` : ''}</option>
-                ))}
-              </select>
-            )}
-          </div>
-
-          {/* Quick Actions dock */}
-          <div className="order-5 quick-actions-dock flex flex-col gap-2 lg:hidden">
-            <p className="section-label">Quick Actions</p>
-            <div className="grid grid-cols-3 gap-2 [&>button]:whitespace-nowrap">
-              <Button size="sm" className="flex-1" onClick={() => setShowCCImport((v) => !v)}>
-                <Upload size={13} /> Import
-              </Button>
-              <Button variant="secondary" size="sm" className="flex-1" onClick={() => setAddExpenseOpen(true)}>
-                <Plus size={13} /> Expense
-              </Button>
-              <Button variant="secondary" size="sm" className="flex-1" onClick={() => setAddIncomeOpen(true)}>
-                <Plus size={13} /> Income
-              </Button>
-            </div>
-          </div>
-
           {/* CSV import */}
           {showCCImport && (
             <div className="order-6">
@@ -566,8 +513,15 @@ export default function Accounts() {
               </div>
               <div className="flex items-center gap-2">
                 <button
+                  onClick={(e) => { e.stopPropagation(); setShowCCImport((v) => !v) }}
+                  className="flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg"
+                  style={{ background: 'var(--color-accent-light)', color: 'var(--color-accent)' }}
+                >
+                  <Upload size={13} /> Import
+                </button>
+                <button
                   onClick={(e) => { e.stopPropagation(); setAddExpenseOpen(true) }}
-                  className="text-xs font-medium px-3 py-1.5 rounded-lg"
+                  className="text-xs font-medium px-3 py-2 rounded-lg"
                   style={{ background: '#f8717120', color: '#f87171' }}
                 >
                   + Add
@@ -583,12 +537,39 @@ export default function Accounts() {
 
             {txExpanded && (
             <div className="border-t p-3" style={{ borderColor: 'var(--color-border)' }}>
-            <div className="flex gap-1.5 flex-wrap justify-end mb-3">
+            <div className="flex flex-col gap-2 mb-3 md:flex-row md:items-center md:justify-between">
+              <div className="flex gap-2">
+            <select
+              value={ccFilterCategory}
+              onChange={(e) => setCCFilterCategory(e.target.value as ExpenseCategory | 'all')}
+              className="flex-1 min-w-0 md:flex-none md:w-44 px-3 py-2 text-xs rounded-lg outline-none"
+              style={{ background: 'var(--color-surface)', color: 'var(--color-text-primary)', border: '1px solid var(--color-border)' }}
+            >
+              <option value="all">All categories</option>
+              {(Object.entries(CATEGORY_LABELS) as [ExpenseCategory, string][]).map(([v, l]) => (
+                <option key={v} value={v}>{l}</option>
+              ))}
+            </select>
+            {creditCards.length > 1 && (
+              <select
+                value={ccFilterCardId}
+                onChange={(e) => setCCFilterCardId(e.target.value)}
+                className="flex-1 min-w-0 md:flex-none md:w-44 px-3 py-2 text-xs rounded-lg outline-none"
+                style={{ background: 'var(--color-surface)', color: 'var(--color-text-primary)', border: '1px solid var(--color-border)' }}
+              >
+                <option value="all">All cards</option>
+                {creditCards.map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}{c.lastFourDigits ? ` ···· ${c.lastFourDigits}` : ''}</option>
+                ))}
+              </select>
+            )}
+              </div>
+              <div className="flex gap-1.5 flex-wrap justify-end">
                 {selectMode ? (
                   <>
                     <button
                       onClick={() => { setSelectMode(false); setSelectedIds(new Set()) }}
-                      className="text-xs px-2 py-1 rounded-lg"
+                      className="text-xs px-3 py-2 rounded-lg"
                       style={{ background: 'var(--color-surface)', color: 'var(--color-text-secondary)', border: '1px solid var(--color-border)' }}
                     >
                       Cancel
@@ -596,7 +577,7 @@ export default function Accounts() {
                     <button
                       disabled={selectedIds.size === 0}
                       onClick={() => setDeletingBulk([...selectedIds])}
-                      className="text-xs px-2 py-1 rounded-lg font-medium"
+                      className="text-xs px-3 py-2 rounded-lg font-medium"
                       style={{ background: selectedIds.size > 0 ? '#f8717120' : 'var(--color-surface)', color: selectedIds.size > 0 ? '#f87171' : 'var(--color-text-secondary)', border: `1px solid ${selectedIds.size > 0 ? '#f8717140' : 'var(--color-border)'}` }}
                     >
                       Delete ({selectedIds.size})
@@ -604,7 +585,7 @@ export default function Accounts() {
                     <button
                       disabled={ccTransactions.length === 0}
                       onClick={() => setDeletingBulk(ccTransactions.map((t) => t.id))}
-                      className="text-xs px-2 py-1 rounded-lg font-medium"
+                      className="text-xs px-3 py-2 rounded-lg font-medium"
                       style={{ background: '#f8717120', color: '#f87171', border: '1px solid #f8717140' }}
                     >
                       Delete All
@@ -633,12 +614,13 @@ export default function Accounts() {
                 ) : (
                   <button
                     onClick={() => setSelectMode(true)}
-                    className="flex items-center gap-1 text-xs px-2 py-1 rounded-lg"
+                    className="flex items-center gap-1 text-xs px-3 py-2 rounded-lg"
                     style={{ background: 'var(--color-surface)', color: 'var(--color-text-secondary)', border: '1px solid var(--color-border)' }}
                   >
                     <CheckSquare size={12} /> Select
                   </button>
                 )}
+              </div>
             </div>
             {hasFilter && (() => {
               const accentColor = ccFilterCategory !== 'all'

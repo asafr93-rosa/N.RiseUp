@@ -5,6 +5,7 @@ import { useFinanceStore } from '../../store/useFinanceStore'
 import type { BankAccount, SupportedCurrency } from '../../store/useFinanceStore'
 import { formatCurrencyIn, convertAmount } from '../../lib/formatters'
 import CurrencyInput from '../ui/CurrencyInput'
+import IconButton from '../ui/IconButton'
 
 interface Props {
   account: BankAccount
@@ -103,23 +104,22 @@ export default function BankAccountCard({ account, filterMonthKey, effectiveBala
   }
 
   return (
-    <div className="card p-3 flex flex-col gap-3 animate-fade-in">
-      <div className="flex items-start justify-between gap-1">
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style={{ background: 'var(--color-accent-light)', color: '#2dd4bf' }}>
-            <CreditCard size={13} />
-          </div>
-          <div className="min-w-0">
-            <p className="text-xs font-semibold truncate" style={{ color: 'var(--color-text-primary)' }}>{account.name}</p>
-            {account.lastFourDigits && (
-              <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>···· {account.lastFourDigits}</p>
-            )}
-          </div>
+    <div className="card p-4 flex flex-col gap-3 animate-fade-in">
+      {/* Top: icon + actions (same structure as credit card cards) */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style={{ background: 'var(--color-accent-light)', color: '#2dd4bf' }}>
+          <CreditCard size={16} />
         </div>
-        <div className="flex gap-0.5 shrink-0">
-          <button onClick={startEdit} className="p-1 rounded" style={{ color: 'var(--color-text-secondary)' }}><Pencil size={11} /></button>
-          <button onClick={onDelete} className="p-1 rounded" style={{ color: '#f87171' }}><Trash2 size={11} /></button>
+        <div className="flex gap-2 lg:gap-1.5">
+          <IconButton label="Edit account" onClick={startEdit}><Pencil size={14} /></IconButton>
+          <IconButton label="Delete account" tone="danger" onClick={onDelete}><Trash2 size={14} /></IconButton>
         </div>
+      </div>
+      <div className="min-w-0 -mt-1">
+        <p className="text-sm font-semibold break-words" style={{ color: 'var(--color-text-primary)' }}>{account.name}</p>
+        {account.lastFourDigits && (
+          <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>···· {account.lastFourDigits}</p>
+        )}
       </div>
 
       <div className="flex flex-col gap-2">

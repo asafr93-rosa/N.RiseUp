@@ -12,7 +12,7 @@ export default function BankTransferCard({ accountName, monthlyExpenses }: Props
       {/* Top: icon */}
       <div className="flex items-center justify-between gap-2">
         <div
-          className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+          className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
           style={{ background: '#0ea5e920' }}
         >
           <Landmark size={16} style={{ color: '#0ea5e9' }} />

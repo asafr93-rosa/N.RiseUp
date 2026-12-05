@@ -1,6 +1,7 @@
 import { Pencil, Trash2, CreditCard as CreditCardIcon, Link } from 'lucide-react'
 import type { CreditCard } from '../../store/useFinanceStore'
 import { formatCurrency } from '../../lib/formatters'
+import IconButton from '../ui/IconButton'
 
 interface Props {
   card: CreditCard
@@ -17,18 +18,14 @@ export default function CreditCardCard({ card, linkedAccountName, monthlyExpense
       {/* Top: icon + actions */}
       <div className="flex items-center justify-between gap-2">
         <div
-          className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+          className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
           style={{ background: '#7c3aed20' }}
         >
           <CreditCardIcon size={16} style={{ color: '#7c3aed' }} />
         </div>
-        <div className="flex gap-1">
-          <button onClick={onEdit} className="p-1.5 rounded-lg" style={{ color: 'var(--color-text-secondary)', background: 'var(--color-surface)' }}>
-            <Pencil size={13} />
-          </button>
-          <button onClick={onDelete} className="p-1.5 rounded-lg" style={{ color: '#f87171', background: 'var(--color-surface)' }}>
-            <Trash2 size={13} />
-          </button>
+        <div className="flex gap-2 lg:gap-1.5">
+          <IconButton label="Edit card" onClick={onEdit}><Pencil size={14} /></IconButton>
+          <IconButton label="Delete card" tone="danger" onClick={onDelete}><Trash2 size={14} /></IconButton>
         </div>
       </div>
 

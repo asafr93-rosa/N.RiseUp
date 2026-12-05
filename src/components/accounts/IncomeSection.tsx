@@ -1,4 +1,5 @@
 import { ChevronDown, ChevronUp, Trash2, Pencil } from 'lucide-react'
+import IconButton from '../ui/IconButton'
 import Badge from '../ui/Badge'
 import { usePersistedToggle } from '../../hooks/usePersistedToggle'
 import { formatCurrency, formatDate, INCOME_SOURCE_LABELS, INCOME_SOURCE_COLORS } from '../../lib/formatters'
@@ -72,12 +73,8 @@ export default function IncomeSection({ incomeEntries, onAdd, onEdit, onDelete }
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <p className="text-sm font-bold" style={{ color: '#34d399' }}>+{formatCurrency(entry.amount)}</p>
-                    <button onClick={() => onEdit(entry)} className="p-1 rounded" style={{ color: 'var(--color-text-secondary)' }}>
-                      <Pencil size={13} />
-                    </button>
-                    <button onClick={() => onDelete(entry.id)} className="p-1 rounded" style={{ color: 'var(--color-text-secondary)' }}>
-                      <Trash2 size={14} />
-                    </button>
+                    <IconButton label="Edit income" onClick={() => onEdit(entry)}><Pencil size={14} /></IconButton>
+                    <IconButton label="Delete income" tone="danger" onClick={() => onDelete(entry.id)}><Trash2 size={14} /></IconButton>
                   </div>
                 </div>
               ))}

@@ -1,4 +1,5 @@
 import { ChevronDown, ChevronUp, Pencil, Trash2 } from 'lucide-react'
+import IconButton from '../ui/IconButton'
 import Badge from '../ui/Badge'
 import { usePersistedToggle } from '../../hooks/usePersistedToggle'
 import { formatCurrency, CATEGORY_LABELS, CATEGORY_COLORS } from '../../lib/formatters'
@@ -88,13 +89,9 @@ export default function RecurringExpensesSection({ recurringExpenses, accounts, 
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <p className="text-sm font-bold" style={{ color: '#f87171' }}>{formatCurrency(expense.amount)}</p>
-                    <button onClick={() => onEdit(expense)} className="p-1 rounded" style={{ color: 'var(--color-text-secondary)' }}>
-                      <Pencil size={14} />
-                    </button>
-                    <button onClick={() => onDelete(expense.id)} className="p-1 rounded" style={{ color: 'var(--color-text-secondary)' }}>
-                      <Trash2 size={14} />
-                    </button>
+                    <p className="text-sm font-bold" style={{ color: '#f87171' }}>-{formatCurrency(expense.amount)}</p>
+                    <IconButton label="Edit fixed expense" onClick={() => onEdit(expense)}><Pencil size={14} /></IconButton>
+                    <IconButton label="Delete fixed expense" tone="danger" onClick={() => onDelete(expense.id)}><Trash2 size={14} /></IconButton>
                   </div>
                 </div>
               ))}
