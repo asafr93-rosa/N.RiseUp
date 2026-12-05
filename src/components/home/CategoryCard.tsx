@@ -42,6 +42,7 @@ export default function CategoryCard({ summary, onClick }: Props) {
     <div
       className="card p-3 flex flex-col gap-2 cursor-pointer active:opacity-70 transition-opacity"
       onClick={onClick}
+      style={summary.total === 0 ? { opacity: 0.6 } : undefined}
     >
       <div className="flex items-center gap-2">
         <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: `${fill}20` }}>

@@ -26,8 +26,6 @@ export default function SpendingInsights({ month, onMonthChange }: Props) {
     const monthKey = toMonthKey(month)
     const prevMonthKey = toMonthKey(subMonths(month, 1))
     const activeRecurring = recurringExpenses.filter((r) => isRecurringInMonth(r, monthKey) || isRecurringInMonth(r, prevMonthKey))
-    if (activeRecurring.length === 0) return txnSummaries
-
     const merged = txnSummaries.map((s) => ({ ...s }))
 
     for (const r of activeRecurring) {
@@ -54,7 +52,14 @@ export default function SpendingInsights({ month, onMonthChange }: Props) {
       s.changePct = s.prevMonthTotal > 0 ? ((s.total - s.prevMonthTotal) / s.prevMonthTotal) * 100 : null
     }
 
-    return merged.filter((s) => s.total > 0 || s.prevMonthTotal > 0).sort((a, b) => b.total - a.total)
+    // Every category gets a card, even with no spend this month
+    for (const category of Object.keys(CATEGORY_LABELS) as ExpenseCategory[]) {
+      if (!merged.some((s) => s.category === category)) {
+        merged.push({ category, label: CATEGORY_LABELS[category], total: 0, prevMonthTotal: 0, changePct: null, fill: CATEGORY_COLORS[category] })
+      }
+    }
+
+    return merged.sort((a, b) => b.total - a.total)
   }, [transactions, recurringExpenses, month])
 
   // Total comes from merged summaries — no double-counting
@@ -82,7 +87,7 @@ export default function SpendingInsights({ month, onMonthChange }: Props) {
         </div>
       </div>
 
-      {summaries.length === 0 && activeRecurringTotal === 0 ? (
+      {summaries.every((s) => s.total === 0 && s.prevMonthTotal === 0) && activeRecurringTotal === 0 ? (
         <div className="card p-4 text-center">
           <p className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>No expenses recorded for {getMonthLabel(month)}</p>
         </div>
