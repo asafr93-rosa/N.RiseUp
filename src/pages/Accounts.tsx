@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react'
 import { useAutoAnimate } from '@formkit/auto-animate/react'
 import toast from 'react-hot-toast'
-import { Plus, CreditCard as CreditCardIcon, Upload, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, CheckSquare, Landmark } from 'lucide-react'
+import { Plus, CreditCard as CreditCardIcon, Upload, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, CheckSquare } from 'lucide-react'
 import { startOfMonth, endOfMonth, parseISO, isWithinInterval, addMonths, subMonths } from 'date-fns'
 import { useFinanceStore } from '../store/useFinanceStore'
 import type { CreditCard, RecurringExpense, ExpenseCategory, Transaction, IncomeEntry } from '../store/useFinanceStore'
@@ -202,15 +202,6 @@ export default function Accounts() {
     return map
   }, [accounts, transactions, filterMonth])
 
-  // ── Bank transfer totals for the summary boxes (one-off transfers + fixed expenses paid from the account) ──
-  const bankTransferBoxes = accounts
-    .map((a) => {
-      const recurring = recurringExpenses
-        .filter((r) => isRecurringInMonth(r, filterMonthKey) && r.bankAccountId === a.id && !r.creditCardId)
-        .reduce((s, r) => s + r.amount, 0)
-      return { account: a, total: (transferMonthlyTotals[a.id] ?? 0) + recurring }
-    })
-    .filter((b) => b.total > 0)
 
   // ── CC transactions for selected month ────────────────────────────────────────
   const ccTransactions = useMemo(() => {
@@ -356,68 +347,30 @@ export default function Accounts() {
       {/* ── Monthly summary ── */}
       {(accounts.length > 0 || creditCards.length > 0) && (
         <section className="flex flex-col gap-2">
-          <div className="grid grid-cols-3 gap-2 lg:grid-cols-4 lg:gap-3">
+          <div className="grid grid-cols-3 gap-2 lg:gap-3">
             <div className="card p-3 flex flex-col gap-1">
               <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>Expenses</p>
-              <p className="text-sm font-bold" style={{ color: '#f87171' }}>{formatCurrency(monthlyExpenses)}</p>
+              <p className="text-sm font-bold lg:text-xl" style={{ color: '#f87171' }}>{formatCurrency(monthlyExpenses)}</p>
             </div>
             <div className="card p-3 flex flex-col gap-1">
               <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>Income</p>
-              <p className="text-sm font-bold" style={{ color: '#34d399' }}>{formatCurrency(monthlyIncome)}</p>
+              <p className="text-sm font-bold lg:text-xl" style={{ color: '#34d399' }}>{formatCurrency(monthlyIncome)}</p>
             </div>
             <div className="card p-3 flex flex-col gap-1">
               <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>Net</p>
-              <p className="text-sm font-bold" style={{ color: netBalance >= 0 ? '#34d399' : '#f87171' }}>
+              <p className="text-sm font-bold lg:text-xl" style={{ color: netBalance >= 0 ? '#34d399' : '#f87171' }}>
                 {netBalance < 0 ? '-' : ''}{formatCurrency(Math.abs(netBalance))}
               </p>
             </div>
-            <div className="card p-3 hidden lg:flex flex-col gap-1">
-              <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>Total Cash</p>
-              <p className="text-sm font-bold" style={{ color: 'var(--color-text-primary)' }}>{formatCurrency(totalBalance)}</p>
-            </div>
           </div>
 
-          {/* Per-card expense totals (tap to filter) + bank transfer totals */}
-          {(creditCards.length > 0 || bankTransferBoxes.length > 0) && (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-2">
-              {creditCards.map((c) => {
-                const t = cardMonthlyTotals[c.id]
-                const total = (t?.expenses ?? 0) + (t?.recurring ?? 0)
-                const active = ccFilterCardId === c.id
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => setCCFilterCardId(active ? 'all' : c.id)}
-                    className="card p-3 flex flex-col gap-1 text-left transition-colors"
-                    style={active ? { borderColor: 'var(--color-accent)' } : undefined}
-                  >
-                    <p className="text-xs flex items-center gap-1.5 min-w-0" style={{ color: 'var(--color-text-secondary)' }}>
-                      <CreditCardIcon size={12} className="shrink-0" />
-                      <span className="truncate">{c.name}{c.lastFourDigits ? ` ···· ${c.lastFourDigits}` : ''}</span>
-                    </p>
-                    <p className="text-sm font-bold" style={{ color: '#f87171' }}>{formatCurrency(total)}</p>
-                  </button>
-                )
-              })}
-              {bankTransferBoxes.map(({ account, total }) => (
-                <div key={account.id} className="card p-3 flex flex-col gap-1">
-                  <p className="text-xs flex items-center gap-1.5 min-w-0" style={{ color: 'var(--color-text-secondary)' }}>
-                    <Landmark size={12} className="shrink-0" style={{ color: '#0ea5e9' }} />
-                    <span className="truncate">{account.name} · Transfers</span>
-                  </p>
-                  <p className="text-sm font-bold" style={{ color: '#f87171' }}>{formatCurrency(total)}</p>
-                </div>
-              ))}
-            </div>
-          )}
         </section>
       )}
 
-      {/* ── Two columns on desktop; on mobile the wrappers vanish (display: contents) and `order` keeps the original sequence ── */}
-      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:items-start">
-      {/* Right rail (desktop): accounts, payment options, alerts, income & fixed expenses */}
-      <div className="contents lg:flex lg:flex-col lg:gap-6 lg:col-start-2 lg:row-start-1">
+      {/* ── Sections, top to bottom: bank accounts → alerts → credit cards → expenses → income & fixed expenses.
+           The wrappers are display: contents, so `order` sets the sequence. ── */}
+      <div className="flex flex-col gap-6">
+      <div className="contents">
       {/* ── Section 1: Bank Accounts ── */}
       <section className="order-1">
         <div className="flex items-center justify-between mb-3">
@@ -442,7 +395,7 @@ export default function Accounts() {
             <Button size="sm" onClick={() => setAddAccountOpen(true)}><Plus size={14} /> Add First Account</Button>
           </div>
         ) : (
-          <div ref={accountsRef} className="grid grid-cols-2 gap-3 lg:grid-cols-1">
+          <div ref={accountsRef} className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
             {accounts.map((a) => (
               <BankAccountCard
                 key={a.id}
@@ -463,7 +416,7 @@ export default function Accounts() {
       </section>
 
       {/* ── Section 2: Payment Option ── */}
-      <section className="order-2">
+      <section className="order-3">
         <div className="flex items-center justify-between mb-3">
           <p className="section-label flex-1">Payment Option</p>
           <Button size="sm" onClick={() => setAddCardOpen(true)} style={{ marginLeft: 8 }}>
@@ -478,7 +431,7 @@ export default function Accounts() {
             <Button size="sm" onClick={() => setAddCardOpen(true)}><Plus size={14} /> Add Card</Button>
           </div>
         ) : (
-          <div ref={cardsRef} className="grid grid-cols-2 gap-3">
+          <div ref={cardsRef} className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
             {creditCards.map((c) => {
               const accName = c.bankAccountId ? accounts.find((a) => a.id === c.bankAccountId)?.name : undefined
               return (
@@ -505,7 +458,7 @@ export default function Accounts() {
       </section>
 
       {/* ── Recommendations ── */}
-      <div className="order-3 lg:-order-1 empty:hidden">
+      <div className="order-2 empty:hidden">
       <RecommendationSection
         accounts={accounts}
         effectiveBalances={accountEffectiveBalances}
@@ -518,7 +471,7 @@ export default function Accounts() {
       </div>
 
       {/* ── Income + Recurring ── */}
-      <section className="order-8 flex flex-col gap-3">
+      <section className="order-8 flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4">
         <IncomeSection
           incomeEntries={monthIncomeEntries}
           onAdd={() => setAddIncomeOpen(true)}
@@ -537,7 +490,7 @@ export default function Accounts() {
       </div>
 
       {/* ── Main column (desktop): expenses ── */}
-      <div className="contents lg:flex lg:flex-col lg:gap-4 lg:col-start-1 lg:row-start-1">
+      <div className="contents">
       {/* ── CC transactions area ── */}
       {(creditCards.length > 0 || accounts.length > 0) && (
         <>
